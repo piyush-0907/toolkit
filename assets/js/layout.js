@@ -9,6 +9,8 @@
     `<a class="dropdown__item" href="${root}categories/${c.slug}.html"><span data-icon="${c.icon}" data-size="18"></span>${c.name}</a>`).join("");
 
   document.getElementById("site-header").outerHTML = `
+  <div class="topbar"><div class="container"><span>Everything You Need. One Place.</span>
+    <nav aria-label="Quick links"><a href="${root}about.html">About</a><a href="${root}contact.html">Contact</a></nav></div></div>
   <header class="header">
     <div class="container header__inner">
       <a class="brand" href="${root}index.html" aria-label="Toolkit home"><img src="${root}assets/img/logo.svg" alt="" width="28" height="28">Toolkit</a>
@@ -32,17 +34,17 @@
   <footer class="footer">
     <div class="container">
       <div class="footer__grid">
-        <div><a class="brand" href="${root}index.html"><img src="${root}assets/img/logo.svg" alt="" width="28" height="28">Toolkit</a>
+        <div class="footer__card hue-yellow"><a class="brand" href="${root}index.html"><img src="${root}assets/img/logo.svg" alt="" width="28" height="28">Toolkit</a>
           <p class="muted" style="margin-top:.75rem;max-width:34ch">Everything You Need. One Place. Free online tools for everyday tasks.</p></div>
-        <nav aria-label="Company"><h2>Company</h2><ul>
+        <nav class="footer__card hue-pink" aria-label="Company"><h2>Company</h2><ul>
           <li><a href="${root}about.html">About Us</a></li><li><a href="${root}contact.html">Contact Us</a></li>
           <li><a href="${root}privacy.html">Privacy Policy</a></li><li><a href="${root}terms.html">Terms of Service</a></li>
           <li><a href="${root}disclaimer.html">Disclaimer</a></li></ul></nav>
-        <nav aria-label="All categories"><h2>All Categories</h2><ul>
+        <nav class="footer__card hue-green" aria-label="All categories"><h2>All Categories</h2><ul>
           ${categories.map(c => `<li><a href="${root}categories/${c.slug}.html">${c.name}</a></li>`).join("")}</ul></nav>
       </div>
-      <p class="footer__legal">&copy; ${new Date().getFullYear()} Toolkit. All rights reserved. Toolkit is a temporary brand name.</p>
     </div>
+    <div class="footer__bar"><div class="container"><p>&copy; ${new Date().getFullYear()} Toolkit. All rights reserved. Toolkit is a temporary brand name.</p></div></div>
   </footer>`;
 
   const btn = document.getElementById("menu-btn"), nav = document.getElementById("site-nav");

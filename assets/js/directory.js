@@ -13,8 +13,8 @@
 
   // Build filter pills once
   $("filters").innerHTML =
-    [{ slug: "all", name: "All" }, ...categories].map(c =>
-      `<button class="pill" type="button" data-cat="${c.slug}" aria-pressed="false">${c.name}</button>`).join("");
+    [{ slug: "all", name: "All", hue: "purple" }, ...categories].map(c =>
+      `<button class="pill hue-${c.hue}" type="button" data-cat="${c.slug}" aria-pressed="false">${c.name}</button>`).join("");
 
   const syncUrl = () => {
     const p = new URLSearchParams();
@@ -52,7 +52,7 @@
     } else if (state.sort === "category") {
       out.innerHTML = categories.map(c => {
         const items = list.filter(t => t.category === c.slug);
-        return items.length ? `<section class="group" aria-labelledby="g-${c.slug}">
+        return items.length ? `<section class="group hue-${c.hue}" aria-labelledby="g-${c.slug}">
           <div class="group__head"><h2 id="g-${c.slug}">${c.name}</h2><span>${items.length} ${items.length === 1 ? "tool" : "tools"}</span></div>${grid(items)}</section>` : "";
       }).join("");
     } else {
