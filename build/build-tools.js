@@ -104,7 +104,7 @@ const page = t => {
   <header id="site-header"></header>
 
   <main id="main">
-    <div class="container tool-page">
+    <div class="container tool-page hue-${cat.hue}">
       <div class="page-head" style="padding-inline:0">
         <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="../index.html">Home</a></li><li><a href="../categories/${cat.slug}.html">${esc(cat.name)}</a></li><li aria-current="page">${esc(t.name)}</li></ol></nav>
         <div class="row" style="gap:1rem;align-items:flex-start;flex-wrap:nowrap"><span class="icon-tile" style="width:48px;height:48px">${Icons.get(t.icon, 26)}</span>

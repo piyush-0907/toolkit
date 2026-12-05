@@ -37,7 +37,7 @@ const page = c => {
   <header id="site-header"></header>
 
   <main id="main">
-    <div class="container page-head">
+    <div class="container page-head hue-${c.hue}">
       <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="../index.html">Home</a></li><li><a href="../tools/index.html">All Tools</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
       <div class="row" style="gap:1rem;align-items:flex-start;flex-wrap:nowrap"><span class="icon-tile" style="width:48px;height:48px">${Icons.get(c.icon, 26)}</span>
         <div><h1>${esc(c.name)}</h1><p>${c.intro}</p></div></div>
