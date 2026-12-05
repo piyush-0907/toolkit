@@ -179,3 +179,13 @@
   .footer__grid > :first-child { grid-column: auto; }
 }
 @media (max-width: 380px) { .footer__cols { grid-template-columns: 1fr; } }
+
+/* ---- Footer: three cards stacked vertically; side by side only on wide screens ---- */
+.footer__grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+.footer__grid > :first-child { grid-column: auto; }
+.footer__cols { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5rem var(--sp-5); }
+.footer__card a { overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  .footer__grid { grid-template-columns: 1fr 1fr 1.5fr; }
+  .footer__cols { grid-template-columns: 1fr 1fr; }
+}
