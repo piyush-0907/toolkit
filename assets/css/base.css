@@ -19,7 +19,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 code, kbd { font-family: var(--font-mono); font-size: .9em; }
 
 .container { width: min(100% - 2rem, var(--container)); margin-inline: auto; }
-.section { padding-block: var(--sp-8); }
+.section { padding-block: var(--sp-7); }
 .section--subtle { background: var(--surface); border-block: 1px solid var(--border); }
 /* Section title bar (purple, like a portal panel header) */
 .section__head { margin-bottom: var(--sp-5); padding: .875rem 1.25rem; background: var(--bar); color: var(--on-bar); border-radius: var(--r-sm); }
@@ -33,7 +33,7 @@ code, kbd { font-family: var(--font-mono); font-size: .9em; }
 .skip-link { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-text); padding: .5rem 1rem; border-radius: var(--r-sm); z-index: 100; }
 .skip-link:focus { left: 8px; }
 
-@media (max-width: 640px) { .section { padding-block: var(--sp-7); } }
+@media (max-width: 640px) { .section { padding-block: 2.25rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
