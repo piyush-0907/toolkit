@@ -26,6 +26,11 @@
   };
   categories.forEach(c => { c.intro = intros[c.slug]; });
 
+  // One color per category (see .hue-* in tokens.css)
+  const hues = { "pdf-tools": "red", "image-tools": "blue", "qr-barcode-tools": "green", "calculators": "orange",
+    "text-tools": "pink", "developer-tools": "purple", "color-design-tools": "yellow", "other-utilities": "cyan" };
+  categories.forEach(c => { c.hue = hues[c.slug]; });
+
   const RAW = [
     ["pdf-compressor","PDF Compressor","pdf-tools","file","Reduce PDF file size while keeping text sharp.",98,null],
     ["pdf-merger","PDF Merger","pdf-tools","layers","Combine several PDF files into one document.",94,null],
@@ -88,7 +93,7 @@
 
   const catName = Object.fromEntries(categories.map(c => [c.slug, c.name]));
   const tools = RAW.map(([slug, name, category, icon, desc, popularity, added]) =>
-    ({ slug, name, category, categoryName: catName[category], icon, desc, popularity, added }));
+    ({ slug, name, category, categoryName: catName[category], hue: hues[category], icon, desc, popularity, added }));
   categories.forEach(c => { c.count = tools.filter(t => t.category === c.slug).length; });
 
   window.TOOLKIT = { categories, tools, byCategory: s => tools.filter(t => t.category === s), bySlug: s => tools.find(t => t.slug === s) };
