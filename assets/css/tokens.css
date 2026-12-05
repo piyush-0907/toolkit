@@ -20,27 +20,41 @@
   /* Layout */
   --container: 1120px; --header-h: 64px;
 
-  /* Light theme (default) */
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f8;
+  /* Light theme (default). Palette inspired by a civic-portal look: mint page, purple bars, pastel color-coded cards */
+  --bg: #f1faf6;
+  --bg-subtle: #e6f3ec;
   --surface: #ffffff;
-  --border: #e6e6ea;
-  --border-strong: #d2d2d9;
+  --border: #dcebe3;
+  --border-strong: #c3d8cc;
   --text: #16161a;
-  --text-muted: #5b5b66;
-  --text-faint: #6b6b78;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef0ff;
+  --text-muted: #4f4f5a;
+  --text-faint: #666672;
+  --accent: #5241be;
+  --accent-hover: #43339f;
+  --accent-soft: #ece9fb;
   --accent-text: #ffffff;
+  --link: #0b4bc4;
+  --bar: #5241be;
+  --on-bar: #ffffff;
   --success: #15803d; --success-soft: #e8f6ee;
-  --warn: #b45309; --warn-soft: #fdf3e3;
+  --warn: #8a4a04; --warn-soft: #fdf0d8;
   --danger: #b91c1c; --danger-soft: #fdecec;
   --shadow-sm: 0 1px 2px rgba(22,22,26,.05);
-  --shadow-md: 0 8px 24px -8px rgba(22,22,26,.14), 0 2px 6px rgba(22,22,26,.05);
-  --focus: 0 0 0 3px rgba(79,70,229,.35);
+  --shadow-md: 0 8px 24px -8px rgba(22,22,26,.16), 0 2px 6px rgba(22,22,26,.05);
+  --focus: 0 0 0 3px rgba(82,65,190,.35);
+  --h-bg: var(--accent-soft); --h-border: var(--accent); --h-solid: var(--accent);
   color-scheme: light;
 }
+
+/* Category hues. Each category uses one hue for its cards, icons, buttons and bars. */
+.hue-red    { --h-bg: #fadfdf; --h-border: #e8413f; --h-solid: #c62f2d; }
+.hue-pink   { --h-bg: #fce1f3; --h-border: #f85dc6; --h-solid: #a1186e; }
+.hue-blue   { --h-bg: #e1f4fc; --h-border: #22b8ea; --h-solid: #0b5a80; }
+.hue-green  { --h-bg: #daf5c2; --h-border: #78c833; --h-solid: #2e6b10; }
+.hue-orange { --h-bg: #ffdeb8; --h-border: #e8932b; --h-solid: #b45309; }
+.hue-purple { --h-bg: #f3ebff; --h-border: #9b6ff0; --h-solid: #6b3fd4; }
+.hue-yellow { --h-bg: #ffebb8; --h-border: #f4c23b; --h-solid: #8a5a00; }
+.hue-cyan   { --h-bg: #d8eef4; --h-border: #67d4f8; --h-solid: #0e7490; }
 
 :root[data-theme="dark"] {
   --bg: #0e0e11;
@@ -49,17 +63,30 @@
   --border: #26262d;
   --border-strong: #34343d;
   --text: #f1f1f4;
-  --text-muted: #a3a3b0;
+  --text-muted: #a9a9b6;
   --text-faint: #8d8d99;
-  --accent: #818cf8;
-  --accent-hover: #a5b0fb;
-  --accent-soft: #1f2040;
+  --accent: #a89cf7;
+  --accent-hover: #c2b9fa;
+  --accent-soft: #272148;
   --accent-text: #0e0e11;
+  --link: #8db2ff;
+  --bar: #3b3090;
+  --on-bar: #ffffff;
   --success: #4ade80; --success-soft: #11261a;
   --warn: #fbbf24; --warn-soft: #2a2010;
   --danger: #f87171; --danger-soft: #2c1414;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
   --shadow-md: 0 10px 30px -10px rgba(0,0,0,.7);
-  --focus: 0 0 0 3px rgba(129,140,248,.45);
+  --focus: 0 0 0 3px rgba(168,156,247,.45);
   color-scheme: dark;
 }
+
+/* Dark mode hues: deep tinted fills, same borders, lighter solids */
+:root[data-theme="dark"] .hue-red    { --h-bg: color-mix(in srgb, #e8413f 16%, var(--surface)); --h-solid: #f87171; }
+:root[data-theme="dark"] .hue-pink   { --h-bg: color-mix(in srgb, #f85dc6 16%, var(--surface)); --h-solid: #f472b6; }
+:root[data-theme="dark"] .hue-blue   { --h-bg: color-mix(in srgb, #22b8ea 16%, var(--surface)); --h-solid: #38bdf8; }
+:root[data-theme="dark"] .hue-green  { --h-bg: color-mix(in srgb, #78c833 16%, var(--surface)); --h-solid: #86d44a; }
+:root[data-theme="dark"] .hue-orange { --h-bg: color-mix(in srgb, #e8932b 16%, var(--surface)); --h-solid: #fba94b; }
+:root[data-theme="dark"] .hue-purple { --h-bg: color-mix(in srgb, #9b6ff0 18%, var(--surface)); --h-solid: #a78bfa; }
+:root[data-theme="dark"] .hue-yellow { --h-bg: color-mix(in srgb, #f4c23b 14%, var(--surface)); --h-solid: #fbc53d; }
+:root[data-theme="dark"] .hue-cyan   { --h-bg: color-mix(in srgb, #67d4f8 14%, var(--surface)); --h-solid: #22d3ee; }
