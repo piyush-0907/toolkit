@@ -40,7 +40,7 @@
           <li><a href="${root}about.html">About Us</a></li><li><a href="${root}contact.html">Contact Us</a></li>
           <li><a href="${root}privacy.html">Privacy Policy</a></li><li><a href="${root}terms.html">Terms of Service</a></li>
           <li><a href="${root}disclaimer.html">Disclaimer</a></li></ul></nav>
-        <nav class="footer__card hue-green" aria-label="All categories"><h2>All Categories</h2><ul>
+        <nav class="footer__card hue-green" aria-label="All categories"><h2>All Categories</h2><ul class="footer__cols">
           ${categories.map(c => `<li><a href="${root}categories/${c.slug}.html">${c.name}</a></li>`).join("")}</ul></nav>
       </div>
     </div>
