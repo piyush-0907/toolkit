@@ -36,7 +36,7 @@
       <div class="footer__grid">
         <div class="footer__card hue-yellow"><a class="brand" href="${root}index.html"><img src="${root}assets/img/logo.svg" alt="" width="28" height="28">Toolkit</a>
           <p class="muted" style="margin-top:.75rem;max-width:34ch">Everything You Need. One Place. Free online tools for everyday tasks.</p></div>
-        <nav class="footer__card hue-pink" aria-label="Company"><h2>Company</h2><ul>
+        <nav class="footer__card hue-pink" aria-label="Company"><h2>Company</h2><ul class="footer__cols">
           <li><a href="${root}about.html">About Us</a></li><li><a href="${root}contact.html">Contact Us</a></li>
           <li><a href="${root}privacy.html">Privacy Policy</a></li><li><a href="${root}terms.html">Terms of Service</a></li>
           <li><a href="${root}disclaimer.html">Disclaimer</a></li></ul></nav>
