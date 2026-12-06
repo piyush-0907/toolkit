@@ -46,11 +46,11 @@ const result = s => {
       <div class="result" aria-live="polite">
         <div class="result__head"><h2>${esc(s.out)}</h2>
           <div class="row" style="gap:.5rem">
-            <button class="btn btn--secondary" type="button" disabled data-copy="#result-text">${Icons.get("copy", 16)}Copy</button>
-            <button class="btn btn--secondary" type="button" disabled>${Icons.get("download", 16)}Download</button>
+            <button class="btn btn--secondary" type="button" id="copy-btn" disabled data-copy="#result-text">${Icons.get("copy", 16)}Copy</button>
+            <button class="btn btn--secondary" type="button" id="dl-all" disabled>${Icons.get("download", 16)}Download</button>
           </div></div>
         ${body}
-        <p class="result__note"><span class="badge badge--demo">Preview</span> No result is produced yet. Processing isn't connected.</p>
+        ${s.live ? "" : `<p class="result__note"><span class="badge badge--demo">Preview</span> No result is produced yet. Processing isn't connected.</p>`}
       </div>`;
 };
 
@@ -73,7 +73,7 @@ const faqs = (t, s) => [
   [`What does the ${t.name} do?`, t.desc],
   [`Is the ${t.name} free?`, "Yes. You can use it without paying or creating an account."],
   [s.mode === "file" ? "Are my files uploaded to a server?" : "Is my data stored?",
-   "Toolkit tools are designed to run in your browser, so your content can stay on your device. This page is currently an interface preview and does not process anything."],
+   s.live ? "Your files are processed in your browser, on your own device. They are not uploaded to our servers. The page loads a PDF library from a public CDN, but your files never leave your device." : "Toolkit tools are designed to run in your browser, so your content can stay on your device. This page is currently an interface preview and does not process anything."],
   ["Does it work on my phone?", "Yes. The page is designed for phones, tablets and computers."]
 ];
 
@@ -99,7 +99,7 @@ const page = t => {
 <head>
   ${head({ title, desc, ld })}
 </head>
-<body data-root="../" data-page="tool" data-tool="${t.slug}" data-mode="${s.mode}">
+<body data-root="../" data-page="tool" data-tool="${t.slug}" data-mode="${s.mode}"${s.live ? ' data-live="' + s.live + '"' : ""}>
   <a class="skip-link" href="#main">Skip to content</a>
   <header id="site-header"></header>
 
@@ -111,10 +111,10 @@ const page = t => {
           <div><h1>${esc(t.name)}</h1><p>${esc(t.desc)}</p></div></div>
       </div>
 
-      <div class="notice"><span>${Icons.get("info", 18)}</span><p>Interface preview. This tool doesn't process anything yet, and the result area stays empty.</p></div>
+      ${s.live ? `<div class="notice notice--ok"><span>${Icons.get("check", 18)}</span><p>Works in your browser. Your files are processed on your device and are not uploaded.</p></div>` : `<div class="notice"><span>${Icons.get("info", 18)}</span><p>Interface preview. This tool doesn't process anything yet, and the result area stays empty.</p></div>`}
 
       <section class="workspace" aria-label="${esc(t.name)} workspace">${input(s)}
-        ${controls(s.settings, "s")}
+        ${controls(s.settings, "s")}${s.note ? `<p class="field__hint">${esc(s.note)}</p>` : ""}
         <div class="row"><button class="btn btn--primary btn--lg" type="button" id="run-btn">${esc(s.action)}</button><button class="btn btn--ghost" type="button" id="reset-btn">Reset</button></div>${result(s)}
       </section>
 
@@ -138,8 +138,11 @@ const page = t => {
   <script src="../assets/js/icons.js"></script>
   <script src="../assets/js/data/tools.js"></script>
   <script src="../assets/js/storage.js"></script>
-  <script src="../assets/js/layout.js"></script>
-  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js?v=3"></script>
+  <script src="../assets/js/ui.js"></script>${s.live ? `
+  <script src="../assets/js/tools/loader.js"></script>
+  <script src="../assets/js/tools/common.js"></script>
+  <script src="../assets/js/tools/${s.live}.js"></script>` : ""}
   <script src="../assets/js/tool.js"></script>
 </body>
 </html>

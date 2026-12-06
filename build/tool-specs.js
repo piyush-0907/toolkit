@@ -23,7 +23,7 @@ const fields = (action, f, out = "Result", outKind = "text", stats) =>
 const U = ["Miles", "Kilometers", "Feet", "Meters", "Inches", "Centimeters", "Pounds", "Kilograms", "Ounces", "Grams", "°F", "°C"];
 const CITIES = ["New York", "Los Angeles", "Chicago", "London", "Paris", "Tokyo", "Sydney", "Dubai"];
 
-module.exports = {
+const SPECS = {
   /* PDF */
   "pdf-compressor": file(PDF, "PDF files", true, "Compress PDF", [sel("Compression level", ["Recommended", "Maximum compression", "Light compression"])], "Compressed PDF"),
   "pdf-merger": file(PDF, "Two or more PDF files", true, "Merge PDFs", [chk("Add a bookmark for each file", false)], "Merged PDF"),
@@ -90,3 +90,17 @@ module.exports = {
   "timezone-converter": fields("Convert time", [sel("From", CITIES), sel("To", [...CITIES.slice(1), CITIES[0]]), time("Time")], "Converted time", "stats", ["Converted time", "Time difference"]),
   "countdown-timer": fields("Start countdown", [date("Target date"), time("Target time")], "Time remaining", "stats", ["Days", "Hours", "Minutes", "Seconds"])
 };
+
+/* Tools that really work. "live" names the script group in assets/js/tools/. */
+const live = (slug, extra = {}) => Object.assign(SPECS[slug], { live: "pdf" }, extra);
+live("pdf-compressor", { settings: [sel("Compression level", ["Light (keeps text)", "Strong (smaller)", "Maximum (smallest)"])],
+  note: "Light keeps text selectable but may save little. Strong and Maximum rebuild each page as an image, so text can't be selected afterwards." });
+live("pdf-merger", { settings: [], note: "Files are merged in the order shown. Use the arrows to reorder them." });
+live("pdf-splitter", { note: "Page numbers start at 1. Separate ranges with commas, like 1-3, 5, 8-10." });
+live("image-to-pdf", { note: "Images are added in the order shown. Use the arrows to reorder them." });
+live("pdf-to-image", { settings: [sel("Image format", ["JPG", "PNG"]), sel("Quality", ["Standard (150 dpi)", "High (200 dpi)"])], note: "Converts up to 100 pages at a time." });
+live("rotate-pdf");
+live("unlock-pdf", { settings: [pwd("PDF password (if it asks for one)", "Enter the password you know")],
+  note: "Use this only on PDFs you have the right to open. The unlocked copy is rebuilt from page images, so its text can't be selected." });
+
+module.exports = SPECS;
