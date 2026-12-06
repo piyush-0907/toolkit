@@ -97,30 +97,68 @@ const UI = (() => {
 
   /* ---- Dropzone: preview only, nothing is uploaded or processed ---- */
   const size = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
+
+  /* ---- Dropzone: keeps the chosen files on zone.__files so tools can use them ---- */
   function initDropzones() {
     document.querySelectorAll("[data-dropzone]").forEach(zone => {
       const input = zone.querySelector("input[type=file]");
       const list = document.querySelector(zone.dataset.dropzone);
-      const show = files => {
+      const multi = input.multiple;
+      const accepts = input.accept.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+      const allowed = f => !accepts.length || accepts.some(a =>
+        a.startsWith(".") ? f.name.toLowerCase().endsWith(a) : a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : f.type === a);
+      zone.__files = [];
+
+      const btn = (act, i, label, html) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn--ghost btn--icon"; b.dataset.act = act; b.dataset.i = i;
+        b.setAttribute("aria-label", label); b.innerHTML = html;
+        return b;
+      };
+      const render = () => {
         list.replaceChildren();
-        [...files].forEach(f => {
+        zone.__files.forEach((f, i) => {
           const row = document.createElement("div");
           row.className = "file-item";
-          row.innerHTML = Icons.get("file", 18);
+          row.insertAdjacentHTML("afterbegin", Icons.get("file", 18));
           const name = document.createElement("span"); name.className = "file-item__name"; name.textContent = f.name;
           const sz = document.createElement("span"); sz.className = "file-item__size"; sz.textContent = size(f.size);
           row.append(name, sz);
+          if (multi && zone.__files.length > 1) {
+            if (i > 0) row.append(btn("up", i, "Move " + f.name + " up", '<span style="display:inline-grid;transform:rotate(180deg)">' + Icons.get("chevron", 16) + "</span>"));
+            if (i < zone.__files.length - 1) row.append(btn("down", i, "Move " + f.name + " down", Icons.get("chevron", 16)));
+          }
+          row.append(btn("remove", i, "Remove " + f.name, Icons.get("close", 16)));
           list.appendChild(row);
         });
-        if (files.length) toast(files.length + (files.length > 1 ? " files" : " file") + " added (preview only)");
       };
+      const changed = () => { render(); zone.dispatchEvent(new CustomEvent("files-changed")); };
+
+      const add = incoming => {
+        const all = [...incoming], good = all.filter(allowed);
+        if (good.length < all.length) toast(all.length - good.length + " file(s) skipped: unsupported type");
+        if (!good.length) return;
+        zone.__files = multi ? [...zone.__files, ...good] : [good[0]];
+        changed();
+        toast(good.length + (good.length > 1 ? " files" : " file") + " added" + (document.body.dataset.live ? "" : " (preview only)"));
+      };
+      zone.__clear = () => { zone.__files = []; input.value = ""; changed(); };
+
+      list.addEventListener("click", e => {
+        const b = e.target.closest("[data-act]");
+        if (!b) return;
+        const i = +b.dataset.i, f = zone.__files;
+        if (b.dataset.act === "remove") f.splice(i, 1);
+        else { const j = b.dataset.act === "up" ? i - 1 : i + 1; [f[i], f[j]] = [f[j], f[i]]; }
+        changed();
+      });
       zone.addEventListener("click", () => input.click());
       zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
       input.addEventListener("click", e => e.stopPropagation());
-      input.addEventListener("change", () => show(input.files));
+      input.addEventListener("change", () => { add(input.files); input.value = ""; });
       ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("is-over"); }));
       ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("is-over"); }));
-      zone.addEventListener("drop", e => show(e.dataTransfer.files));
+      zone.addEventListener("drop", e => add(e.dataTransfer.files));
     });
   }
 
@@ -128,6 +166,6 @@ const UI = (() => {
     Icons.hydrate();
     initThemeToggle(); initDropdowns(); initTabs(); initCopy(); initDropzones();
   }
-  return { init, toast };
+  return { init, toast, size };
 })();
 document.addEventListener("DOMContentLoaded", UI.init);
