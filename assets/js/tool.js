@@ -19,6 +19,14 @@
 
   if (handler) Result.init();
 
+  // Show a setting only while another setting has a given value
+  const syncShowIf = () => document.querySelectorAll("[data-show-if]").forEach(el => {
+    const [id, val] = el.dataset.showIf.split("=");
+    el.hidden = $(id).value !== val;
+  });
+  document.querySelectorAll("[data-show-if]").forEach(el => $(el.dataset.showIf.split("=")[0]).addEventListener("change", syncShowIf));
+  syncShowIf();
+
   $("run-btn").addEventListener("click", async () => {
     if (!hasInput()) return UI.toast(hint[mode]);
 
@@ -42,6 +50,7 @@
     ws.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea:not([readonly])").forEach(el => { el.value = el.defaultValue; });
     ws.querySelectorAll("input[type=checkbox]").forEach(el => { el.checked = el.defaultChecked; });
     ws.querySelectorAll("select").forEach(el => { el.selectedIndex = Math.max(0, [...el.options].findIndex(o => o.defaultSelected)); });
+    syncShowIf();
     if (zone) zone.__clear();
     if (handler) Result.clear();
   });
