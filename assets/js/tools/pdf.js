@@ -70,25 +70,68 @@
   }
 
   /* ---------- Compress ---------- */
+  // Quality steps from gentle to strong: [dpi, JPEG quality]
+  // 24 steps, from [150 dpi, 82% quality] down to [48 dpi, 20% quality]
+  const LADDER = Array.from({ length: 24 }, (_, i) => { const t = i / 23; return [Math.round(150 * Math.pow(48 / 150, t)), +(0.82 - 0.62 * t).toFixed(2)]; });
+
+  // Get a PDF under `target` bytes with the least damage: try a lossless save first, then the gentlest image
+  // settings that fit. A few sample pages predict the size so most files only need one or two full passes.
+  async function compressToTarget(PDFLib, f, target, progress) {
+    const light = await (await loadDoc(PDFLib, f)).save({ useObjectStreams: true });
+    if (light.length <= target) return { bytes: light, fit: true, textKept: true };
+
+    const pdf = await openPdfJs(f);
+    const n = pdf.numPages;
+    const sample = [...new Set([1, Math.ceil(n / 2), n])];
+    const estimate = async k => {
+      let sum = 0;
+      for (const p of sample) sum += (await renderPage(pdf, p, LADDER[k][0] / 72, "image/jpeg", LADDER[k][1])).size;
+      return (sum / sample.length) * n + 2000;
+    };
+    // Binary search for the gentlest step predicted to fit (sizes only shrink as steps get stronger)
+    let lo = 0, hi = LADDER.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      progress("Finding the right quality…");
+      if (await estimate(mid) <= target * 0.97) hi = mid; else lo = mid + 1;
+    }
+    for (let k = lo; ; k++) {
+      const bytes = await rasterToPdf(PDFLib, pdf, { dpi: LADDER[k][0], quality: LADDER[k][1], progress: t => progress(`Compressing: ${t}`) });
+      if (bytes.length <= target || k === LADDER.length - 1) return { bytes, fit: bytes.length <= target, textKept: false };
+    }
+  }
+
   reg("pdf-compressor", async ctx => {
     const level = ctx.value(0);
-    const light = level.startsWith("Light");
+    const custom = level.startsWith("Custom"), light = level.startsWith("Light");
+    let target = 0;
+    if (custom) {
+      const num = parseFloat(ctx.value(1));
+      if (!(num > 0)) throw new UserError("Enter the size you want, for example 500 KB or 2 MB.");
+      target = Math.round(num * (ctx.value("1u") === "MB" ? 1048576 : 1024));
+    }
     const [dpi, quality] = level.startsWith("Maximum") ? [96, 0.5] : [144, 0.7];
     const PDFLib = await Loader.pdfLib();
     const files = [], notes = [];
     let before = 0, after = 0;
     for (const [i, f] of ctx.files.entries()) {
       const tag = ctx.files.length > 1 ? `File ${i + 1} of ${ctx.files.length}: ` : "";
-      ctx.progress(`${tag}Working on ${f.name}`);
-      let out;
-      if (light) out = await (await loadDoc(PDFLib, f)).save({ useObjectStreams: true });
-      else out = await rasterToPdf(PDFLib, await openPdfJs(f), { dpi, quality, progress: t => ctx.progress(`${tag}${t}`) });
-      if (out.length < f.size) { files.push(pdfFile(`${base(f)}-compressed.pdf`, out)); before += f.size; after += out.length; }
-      else notes.push(`“${f.name}” is already well compressed, so no smaller version was made.${light ? " Try Strong or Maximum." : ""}`);
+      const progress = t => ctx.progress(tag + t);
+      progress(`Working on ${f.name}`);
+      if (custom && f.size <= target) { notes.push(`“${f.name}” is already ${UI.size(f.size)}, which is under your target. Nothing to do.`); continue; }
+      let out, fit = true, textKept = light;
+      if (custom) ({ bytes: out, fit, textKept } = await compressToTarget(PDFLib, f, target, progress));
+      else if (light) out = await (await loadDoc(PDFLib, f)).save({ useObjectStreams: true });
+      else out = await rasterToPdf(PDFLib, await openPdfJs(f), { dpi, quality, progress });
+
+      if (out.length >= f.size) { notes.push(`“${f.name}” couldn't be made smaller than its current ${UI.size(f.size)}.${light ? " Try a stronger option." : ""}`); continue; }
+      files.push(pdfFile(`${base(f)}-compressed.pdf`, out)); before += f.size; after += out.length;
+      if (custom && !fit) notes.push(`“${f.name}”: the smallest readable version is ${UI.size(out.length)}, above your ${UI.size(target)} target. Going lower would make the pages unreadable.`);
+      else if (custom && textKept) notes.push(`“${f.name}” met your target without touching the pages, so its text is still selectable.`);
     }
     const summary = files.length
       ? `Reduced ${UI.size(before)} to ${UI.size(after)} (${Math.round((1 - after / before) * 100)}% smaller).`
-      : "No smaller file could be made.";
+      : "No smaller file was made.";
     return { summary, files, notes, zipName: "compressed-pdfs.zip" };
   });
 
