@@ -5,18 +5,21 @@ const specs = require("./tool-specs");
 const { tools, categories } = TOOLKIT;
 
 /* ---------- Workspace pieces ---------- */
-const control = (f, id) => {
+const controlInner = (f, id) => {
   const label = `<label class="field__label" for="${id}">${esc(f.label)}</label>`;
   const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : "";
   switch (f.t) {
     case "select": return `<div class="field">${label}<select class="select" id="${id}">${f.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></div>`;
     case "textarea": return `<div class="field field--wide">${label}<textarea class="textarea" id="${id}"${ph}></textarea></div>`;
+    case "size": return `<div class="field">${label}<div class="input-group"><input class="input" type="number" id="${id}" min="1" step="any" inputmode="decimal" value="${f.val}"><select class="select" id="${id}u" aria-label="Unit"><option>KB</option><option>MB</option></select></div></div>`;
     case "checkbox": return `<label class="check"><input type="checkbox" id="${id}"${f.on ? " checked" : ""}><span>${esc(f.label)}</span></label>`;
     case "color": return `<div class="field">${label}<input class="input input--color" type="color" id="${id}" value="${f.val}"></div>`;
     case "number": return `<div class="field">${label}<input class="input" type="number" id="${id}" inputmode="decimal"${f.val !== "" && f.val !== undefined ? ` value="${f.val}"` : ""}${ph}></div>`;
     default: return `<div class="field">${label}<input class="input" type="${f.t}" id="${id}"${ph} autocomplete="off"></div>`;
   }
 };
+// Fields with showIf:[index, value] are only shown while that select has that value (handled in tool.js)
+const control = (f, id) => { const h = controlInner(f, id); return f.showIf ? h.replace(/^<(\w+)/, `<$1 data-show-if="s${f.showIf[0]}=${esc(f.showIf[1])}"`) : h; };
 const controls = (list, prefix) => list.length ? `<div class="controls">${list.map((f, i) => control(f, `${prefix}${i}`)).join("")}</div>` : "";
 
 const input = s => {

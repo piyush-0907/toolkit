@@ -93,8 +93,10 @@ const SPECS = {
 
 /* Tools that really work. "live" names the script group in assets/js/tools/. */
 const live = (slug, extra = {}) => Object.assign(SPECS[slug], { live: "pdf" }, extra);
-live("pdf-compressor", { settings: [sel("Compression level", ["Light (keeps text)", "Strong (smaller)", "Maximum (smallest)"])],
-  note: "Light keeps text selectable but may save little. Strong and Maximum rebuild each page as an image, so text can't be selected afterwards." });
+live("pdf-compressor", { settings: [
+    sel("Compression", ["Custom size (set a target)", "Light (keeps text)", "Strong (smaller)", "Maximum (smallest)"]),
+    { t: "size", label: "Target size per file", val: 500, showIf: [0, "Custom size (set a target)"] }],
+  note: "Custom size makes each file as close to your target as it can, without going over. To shrink a file, pages are rebuilt as images, so text can't be selected afterwards. Light keeps text but may save little." });
 live("pdf-merger", { settings: [], note: "Files are merged in the order shown. Use the arrows to reorder them." });
 live("pdf-splitter", { note: "Page numbers start at 1. Separate ranges with commas, like 1-3, 5, 8-10." });
 live("image-to-pdf", { note: "Images are added in the order shown. Use the arrows to reorder them." });
