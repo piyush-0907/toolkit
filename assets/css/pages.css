@@ -206,3 +206,29 @@
 .spinner { width: 18px; height: 18px; flex: none; border: 2px solid var(--h-border); border-top-color: var(--h-solid); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 560px) { .out-row { flex-wrap: wrap; } .out-row__name { flex-basis: 100%; } }
+
+/* ---- Overflow fix: grid tracks must be allowed to shrink below their content's width ---- */
+.workspace, .result, .result__list, .hero__inner { grid-template-columns: minmax(0, 1fr); }
+.content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) { .content-grid { grid-template-columns: minmax(0, 1fr); } }
+.file-item, .out-row, .stack > * { min-width: 0; }
+.tool-page, .tool-page > * { min-width: 0; }
+
+/* Number + unit */
+.input-group { display: flex; gap: .5rem; }
+.input-group .input { flex: 1; min-width: 0; }
+.input-group .select { flex: none; width: 92px; }
+
+/* Preview window */
+.modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: var(--sp-4); background: rgba(10, 10, 16, .6); }
+.modal__panel { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(100%, 860px); height: min(100%, 920px); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: var(--shadow-md); }
+.modal__head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+.modal__title { flex: 1; min-width: 0; }
+.modal__title h2 { font-size: var(--text-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal__title p { font-size: var(--text-xs); color: var(--text-muted); }
+.modal__body { overflow: auto; padding: var(--sp-4); background: var(--bg-subtle); display: grid; gap: var(--sp-4); align-content: start; justify-items: center; }
+.preview-page { width: 100%; max-width: 760px; background: #fff; box-shadow: var(--shadow-md); display: grid; place-items: center; color: #666; font-size: var(--text-sm); }
+.preview-page canvas { display: block; width: 100%; height: auto; }
+.preview-img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; box-shadow: var(--shadow-md); }
+@media (max-width: 560px) { .modal { padding: 0; } .modal__panel { height: 100%; border-radius: 0; border: 0; } .modal__body { padding: var(--sp-3); } }
